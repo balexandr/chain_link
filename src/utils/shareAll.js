@@ -20,12 +20,10 @@ const GAMES = [
   { id: 'sequence', label: 'Sequence' },
   { id: 'knot', label: 'Knot' },
   { id: 'zeroin', label: 'Zero In' },
-  { id: 'oddoneout', label: 'Odd One Out' },
-  { id: 'mirror', label: 'Mirror' },
   { id: 'realm', label: 'Realm' },
   { id: 'tandem', label: 'Tandem' },
   { id: 'dial', label: 'Dial' },
-  { id: 'weave', label: 'Weave' },
+  { id: 'tumble', label: 'Tumble' },
 ];
 
 const KEY_PREFIX = 'noodle-share-';
