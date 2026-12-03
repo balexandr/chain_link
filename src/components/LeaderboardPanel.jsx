@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchTodayBoard, submitScore, wouldQualify, findMyRow, LEADERBOARD_SIZE, getSavedInitials, saveInitials } from '../utils/leaderboard';
 import { IconClose, IconTrophy } from './Icons';
 import styles from './LeaderboardPanel.module.css';
@@ -31,34 +31,57 @@ export default function LeaderboardPanel({ dateKey, pendingScore, onClose }) {
   const qualifies = board && pendingScore && !outcome && !myRow
     && wouldQualify(pendingScore.score, board.rows, board.config);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (initials.length < 2 || submitting) return;
+  // One submit path for both the typed-in form and the auto-submit below.
+  // Initials are remembered on any non-error submit (not only accepted
+  // ones), so a player who typed them once is never asked again.
+  const submitWith = useCallback(async (ini) => {
     setSubmitting(true);
-    const result = await submitScore(GAME_ID, { ...pendingScore, initials });
+    const result = await submitScore(GAME_ID, { ...pendingScore, initials: ini });
     setSubmitting(false);
     if (result.error) {
       console.error('submitScore failed:', result.error);
       setOutcome('error');
     } else {
       setOutcome(result.accepted ? 'accepted' : 'missed');
+      saveInitials(ini);
+      setSavedInitials(ini);
     }
-    if (result.accepted) {
-      saveInitials(initials);
-      setSavedInitials(initials);
-      reload();
-    }
+    if (result.accepted) reload();
+  }, [pendingScore, reload]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (initials.length < 2 || submitting) return;
+    submitWith(initials);
   };
+
+  // Saved initials (shared noodle_initials cookie) skip the prompt: the
+  // qualifying score posts straight away and the player can still hit
+  // "edit". Ref guard so it fires once per panel, StrictMode included.
+  const autoSubmitted = useRef(false);
+  useEffect(() => {
+    if (!qualifies || !savedInitials || autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    submitWith(savedInitials);
+  }, [qualifies, savedInitials, submitWith]);
 
   // Not tied to a score submission — just changes what prefills next
   // time, so a player who's already on the board (or never qualifies
   // again) still has a way to fix a mistyped set of initials.
-  const handleEditSave = (e) => {
+  // Changes what gets used next time. If today's score is already on the
+  // board from this session, re-post it so the row shows the new initials
+  // too (needs submit_score to accept an equal score, see
+  // noodle_games/LEADERBOARD_DESIGN.md; harmless no-op otherwise).
+  const handleEditSave = async (e) => {
     e.preventDefault();
     if (initials.length < 2) return;
     saveInitials(initials);
     setSavedInitials(initials);
     setEditing(false);
+    if (pendingScore && myRow && myRow.initials !== initials) {
+      const result = await submitScore(GAME_ID, { ...pendingScore, initials });
+      if (result.accepted) reload();
+    }
   };
 
   return (
@@ -88,7 +111,7 @@ export default function LeaderboardPanel({ dateKey, pendingScore, onClose }) {
           </form>
         )}
 
-        {!editing && qualifies && (
+        {!editing && qualifies && !savedInitials && (
           <form className={styles.initialsForm} onSubmit={handleSubmit}>
             <p className={styles.prompt}>Top {LEADERBOARD_SIZE}! Enter your initials (2-3 letters):</p>
             <input
@@ -105,9 +128,13 @@ export default function LeaderboardPanel({ dateKey, pendingScore, onClose }) {
           </form>
         )}
 
+        {!editing && qualifies && savedInitials && (
+          <p className={styles.prompt}>Top {LEADERBOARD_SIZE}! Posting as <strong>{savedInitials}</strong>…</p>
+        )}
+
         {!editing && !qualifies && savedInitials && (
           <div className={styles.playingAs}>
-            <span>Playing as <strong>{savedInitials}</strong></span>
+            <span>{outcome === 'accepted' ? `Top ${LEADERBOARD_SIZE}! Posted as ` : 'Playing as '}<strong>{savedInitials}</strong></span>
             <button type="button" className={styles.editLink} onClick={() => setEditing(true)}>edit</button>
           </div>
         )}
