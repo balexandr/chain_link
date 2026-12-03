@@ -42,4 +42,4 @@ React + Vite · CSS Modules · localStorage · GitHub Pages
 
 ## Puzzles
 
-Puzzles run from **June 3, 2026** onward (212 days, through December 2026). Each puzzle is keyed by date in `src/data/puzzles.json` and includes the grid, start/end positions, valid path, and accepted word connections. New dates can be added to the JSON without a code change.
+Puzzles run from **June 3, 2026** onward (667 days, through March 2028). Each puzzle is keyed by date in `src/data/puzzles.json` and includes the grid, start/end positions, valid path, and accepted word connections. New dates can be added to the JSON without a code change.
