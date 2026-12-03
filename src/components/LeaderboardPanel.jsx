@@ -68,20 +68,13 @@ export default function LeaderboardPanel({ dateKey, pendingScore, onClose }) {
   // Not tied to a score submission — just changes what prefills next
   // time, so a player who's already on the board (or never qualifies
   // again) still has a way to fix a mistyped set of initials.
-  // Changes what gets used next time. If today's score is already on the
-  // board from this session, re-post it so the row shows the new initials
-  // too (needs submit_score to accept an equal score, see
-  // noodle_games/LEADERBOARD_DESIGN.md; harmless no-op otherwise).
-  const handleEditSave = async (e) => {
+  // Changes the saved initials used for the next win.
+  const handleEditSave = (e) => {
     e.preventDefault();
     if (initials.length < 2) return;
     saveInitials(initials);
     setSavedInitials(initials);
     setEditing(false);
-    if (pendingScore && myRow && myRow.initials !== initials) {
-      const result = await submitScore(GAME_ID, { ...pendingScore, initials });
-      if (result.accepted) reload();
-    }
   };
 
   return (
