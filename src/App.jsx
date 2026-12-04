@@ -13,6 +13,7 @@ import { recordTodayShare, getCompletedTodayCount, buildShareAllText, copyToClip
 import { toLeaderboardScore } from './utils/leaderboardScore';
 import { fetchTodayBoard, findMyRow, wouldQualify } from './utils/leaderboard';
 import { IconCheckmark, IconShare, IconLink, IconLeaderboard } from './components/Icons';
+import { recordHistory } from './lib/history';
 
 const HOW_TO_PLAY_KEY = 'chain-link-how-to-play-seen';
 
@@ -58,6 +59,7 @@ export default function App() {
     if (gameStatus === 'won') {
       recordGame(dateKey, attempts, elapsedSeconds);
       recordTodayShare('chainlink', dateKey, generateShareText());
+      recordHistory('chain-link', 'won', toLeaderboardScore(elapsedSeconds).scoreDisplay);
     }
   }, [gameStatus]);
 
