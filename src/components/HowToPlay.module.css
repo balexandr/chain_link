@@ -18,9 +18,7 @@
   font-size: 0.66rem;
   font-weight: 800;
   color: #9aa6b6;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0%, transparent 50%),
-    linear-gradient(160deg, #1f2630 0%, #171c24 60%, #10151c 100%);
+  background: #1d242e;
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .cell small { font-size: 0.4rem; letter-spacing: 0.08em; margin-top: 1px; }
@@ -30,14 +28,14 @@
 /* Card 1: path cells light up silver one by one behind the line. */
 .lit { animation: lit 4s var(--ease-out) infinite both; animation-delay: var(--d); }
 @keyframes lit {
-  0% { background: linear-gradient(160deg, #1f2630 0%, #10151c 100%); color: inherit; transform: none; }
+  0% { background: #1d242e; color: inherit; transform: none; }
   5% { transform: scale(1.1); }
   10%, 70% {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, transparent 50%), linear-gradient(160deg, #cbd5e1 0%, #94a3b8 100%);
+    background: #cbd5e1;
     color: #0f172a;
     transform: none;
   }
-  80%, 100% { background: linear-gradient(160deg, #1f2630 0%, #10151c 100%); }
+  80%, 100% { background: #1d242e; }
 }
 
 /* Card 2: two words slide together and the compound appears. */
@@ -48,7 +46,7 @@
   font-size: 0.78rem;
   font-weight: 800;
   color: #0f172a;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, transparent 50%), linear-gradient(160deg, #cbd5e1 0%, #94a3b8 100%);
+  background: #cbd5e1;
   animation: 4s var(--ease-spring) infinite both;
   animation-delay: var(--d);
 }

@@ -88,9 +88,11 @@ export function IconTrophy({ size = 40, ...props }) {
 export function IconLeaderboard({ size = 20, ...props }) {
   return (
     <svg width={size} height={size} {...base(props)}>
-      <rect x="4" y="13" width="4" height="7" rx="1" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <rect x="10" y="8" width="4" height="12" rx="1" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <rect x="16" y="4" width="4" height="16" rx="1" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+        <path d="M8 6H5.5a2 2 0 0 0 0 4H8M16 6h2.5a2 2 0 0 1 0 4H16" />
+        <path d="M12 13v4M8.5 20h7M10 17h4" />
+      </g>
     </svg>
   );
 }

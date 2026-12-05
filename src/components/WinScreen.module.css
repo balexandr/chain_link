@@ -2,8 +2,6 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,25 +29,6 @@
   overflow-x: hidden;
 }
 
-/* Stars */
-.starsContainer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-}
-
-.star {
-  position: absolute;
-  width: var(--size, 4px);
-  height: var(--size, 4px);
-  border-radius: 50%;
-  background: var(--gold);
-  animation: starFloat linear infinite, starPulse ease-in-out infinite;
-  box-shadow: 0 0 4px var(--gold), 0 0 8px rgba(212, 175, 55, 0.4);
-}
-
 .star:nth-child(odd) {
   background: var(--correct);
   box-shadow: 0 0 4px var(--correct), 0 0 8px rgba(74, 222, 128, 0.3);
@@ -58,19 +37,6 @@
 .star:nth-child(3n) {
   background: #e2e8f0;
   box-shadow: 0 0 4px #e2e8f0, 0 0 8px rgba(226, 232, 240, 0.35);
-}
-
-@keyframes starFloat {
-  0%   { transform: translateY(0) translateX(0); }
-  25%  { transform: translateY(-15px) translateX(8px); }
-  50%  { transform: translateY(-5px) translateX(-6px); }
-  75%  { transform: translateY(-20px) translateX(4px); }
-  100% { transform: translateY(0) translateX(0); }
-}
-
-@keyframes starPulse {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50%       { opacity: 1; transform: scale(1.6); }
 }
 
 /* Header */

@@ -60,18 +60,6 @@
   isolation: isolate;
 }
 
-.puzzleNumber::before {
-  content: '';
-  position: absolute;
-  inset: -10px;
-  border-radius: inherit;
-  background: radial-gradient(circle at 25% 35%, color-mix(in srgb, #fff 14%, transparent), transparent 58%);
-  opacity: 0.45;
-  transform: translateX(-16%) scale(0.95);
-  animation: global(bubbleFloat) 4.2s ease-in-out infinite;
-  z-index: -1;
-}
-
 .headerRight {
   display: flex;
   gap: 4px;
@@ -126,10 +114,9 @@
 }
 
 .timerLabel {
-  font-size: 0.58rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--text-dim);
 }
 
@@ -155,10 +142,9 @@
 }
 
 .tryLabel {
-  font-size: 0.58rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--text-dim);
 }
 

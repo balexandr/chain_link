@@ -1,65 +1,13 @@
-/* ── Outer stone frame ─────────────────────────────────────────── */
+/* ── Board ───────────────────────────────────────────────────────── */
 .boardFrame {
   position: relative;
   margin-top: 10px;
-  padding: 18px;
-  border-radius: 20px;
-
-  /* Thick carved-stone surround */
-  background:
-    /* Fine diagonal grain lines */
-    repeating-linear-gradient(
-      67deg,
-      transparent 0px, transparent 5px,
-      rgba(255,255,255,0.012) 5px, rgba(255,255,255,0.012) 6px
-    ),
-    repeating-linear-gradient(
-      157deg,
-      transparent 0px, transparent 8px,
-      rgba(0,0,0,0.06) 8px, rgba(0,0,0,0.06) 9px
-    ),
-    linear-gradient(145deg, #252d38 0%, #1b222c 40%, #13181f 100%);
-
-  box-shadow:
-    /* Outer steel ambient */
-    0 0 0 1px rgba(148, 163, 184, 0.18),
-    0 0 0 3px rgba(15, 23, 42, 0.8),
-    0 0 0 4px rgba(148, 163, 184, 0.07),
-    /* Depth: heavier and closer than the others, like real quarried stone */
-    0 12px 40px rgba(0,0,0,0.8),
-    0 4px 12px rgba(0,0,0,0.55),
-    /* Top highlight (light hitting stone edge) */
-    inset 0 2px 0 rgba(255,255,255,0.09),
-    inset 0 -2px 0 rgba(0,0,0,0.5),
-    inset 2px 0 0 rgba(255,255,255,0.04),
-    inset -2px 0 0 rgba(0,0,0,0.3);
+  padding: 8px;
+  border-radius: 18px;
+  background: #141a22;
+  border: 1px solid var(--border);
 }
 
-/* Corner rune symbols */
-.corner {
-  position: absolute;
-  font-size: 1rem;
-  line-height: 1;
-  color: #94a3b8;
-  opacity: 0.6;
-  pointer-events: none;
-  text-shadow: 0 0 10px rgba(148, 163, 184, 0.8), 0 0 20px rgba(148, 163, 184, 0.4);
-  animation: runeGlow 3s ease-in-out infinite;
-}
-
-.tl { top: 7px;  left: 7px; }
-.tr { top: 7px;  right: 7px; }
-.bl { bottom: 7px; left: 7px; }
-.br { bottom: 7px; right: 7px; }
-
-.tr, .bl { animation-delay: 1.5s; }
-
-@keyframes runeGlow {
-  0%, 100% { opacity: 0.55; text-shadow: 0 0 8px rgba(148,163,184,0.7); }
-  50%       { opacity: 0.85; text-shadow: 0 0 14px rgba(148,163,184,1), 0 0 28px rgba(148,163,184,0.5); }
-}
-
-/* ── Playing surface ────────────────────────────────────────────── */
 .gridWrap {
   position: relative;
   width: 100%;
@@ -69,28 +17,6 @@
   touch-action: none;
   border-radius: 12px;
   overflow: hidden;
-
-  /* Stone slab surface */
-  background:
-    /* Faint irregular crack lines */
-    repeating-linear-gradient(
-      83deg,
-      transparent 0px, transparent 70px,
-      rgba(0,0,0,0.07) 70px, rgba(0,0,0,0.07) 71px
-    ),
-    repeating-linear-gradient(
-      171deg,
-      transparent 0px, transparent 90px,
-      rgba(0,0,0,0.05) 90px, rgba(0,0,0,0.05) 91px
-    ),
-    /* Vignette: darker edges, lighter center */
-    radial-gradient(ellipse at center, #19202a 0%, #0f141a 60%, #090c11 100%);
-
-  box-shadow:
-    inset 0 3px 14px rgba(0,0,0,0.6),
-    inset 0 -3px 8px rgba(0,0,0,0.4),
-    inset 3px 0 8px rgba(0,0,0,0.3),
-    inset -3px 0 8px rgba(0,0,0,0.3);
 }
 
 /* ── SVG path ───────────────────────────────────────────────────── */
@@ -107,31 +33,23 @@
   stroke: #cbd5e1;
   stroke-width: 6px;
   stroke-linecap: round;
-  opacity: 0.75;
-  filter:
-    drop-shadow(0 0 4px #94a3b8)
-    drop-shadow(0 0 12px rgba(148, 163, 184, 0.6))
-    drop-shadow(0 0 24px rgba(148, 163, 184, 0.25));
+  opacity: 0.6;
 }
 
 .pathLineWon {
   stroke: var(--correct);
-  opacity: 0.9;
-  filter:
-    drop-shadow(0 0 4px var(--correct))
-    drop-shadow(0 0 12px rgba(74, 222, 128, 0.5))
-    drop-shadow(0 0 24px rgba(74, 222, 128, 0.2));
+  opacity: 0.8;
 }
 
 /* ── Grid (columns/rows set inline per-puzzle in Grid.jsx) ────────── */
 .grid {
   position: absolute;
-  inset: 8px;
+  inset: 0;
   display: grid;
   gap: 6px;
 }
 
-/* ── Cell base ──────────────────────────────────────────────────── */
+/* ── Cells ──────────────────────────────────────────────────────── */
 .cell {
   position: relative;
   display: flex;
@@ -142,132 +60,61 @@
   overflow: hidden;
   z-index: 1;
   cursor: default;
-  transition: filter 0.12s, transform 0.08s;
-
-  /* Stone block face: lit from top-left */
-  background:
-    linear-gradient(135deg, rgba(255,255,255,0.035) 0%, transparent 50%),
-    linear-gradient(160deg, #1f2630 0%, #171c24 60%, #10151c 100%);
-
-  /* Multi-layer bevel to simulate physical depth */
-  box-shadow:
-    /* Top-left raised edge (light) */
-    inset 1px 1px 0 rgba(255,255,255,0.10),
-    /* Bottom-right recessed edge (shadow) */
-    inset -1px -1px 0 rgba(0,0,0,0.45),
-    /* Inner depth */
-    inset 0 2px 6px rgba(0,0,0,0.35),
-    inset 0 -2px 4px rgba(0,0,0,0.2),
-    /* Outer drop */
-    0 3px 10px rgba(0,0,0,0.55);
-
+  background: #1d242e;
   border: 1px solid rgba(148, 163, 184, 0.1);
+  transition: background 0.12s, transform 0.08s;
 }
 
-.cell:hover:not([class*="Start"]):not([class*="End"]) {
-  filter: brightness(1.15);
-  transform: translateY(-1px);
-  border-color: rgba(148, 163, 184, 0.25);
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover:not([class*="Start"]):not([class*="End"]) { background: #242c38; }
 }
 
-/* START cell */
-.cellStart {
-  background:
-    linear-gradient(135deg, rgba(34,197,94,0.12) 0%, transparent 50%),
-    linear-gradient(160deg, #0f2a18 0%, #09190f 100%);
-  border-color: rgba(34, 197, 94, 0.45);
-  box-shadow:
-    inset 1px 1px 0 rgba(34,197,94,0.15),
-    inset -1px -1px 0 rgba(0,0,0,0.4),
-    inset 0 2px 6px rgba(0,0,0,0.3),
-    0 0 12px rgba(34, 197, 94, 0.12),
-    0 3px 10px rgba(0,0,0,0.5);
-}
+.cellStart { background: #12291b; border-color: rgba(34, 197, 94, 0.5); }
+.cellEnd { background: #2b1414; border-color: rgba(239, 68, 68, 0.5); }
 
-/* END cell */
-.cellEnd {
-  background:
-    linear-gradient(135deg, rgba(239,68,68,0.12) 0%, transparent 50%),
-    linear-gradient(160deg, #2a0f0f 0%, #190909 100%);
-  border-color: rgba(239, 68, 68, 0.45);
-  box-shadow:
-    inset 1px 1px 0 rgba(239,68,68,0.12),
-    inset -1px -1px 0 rgba(0,0,0,0.4),
-    inset 0 2px 6px rgba(0,0,0,0.3),
-    0 0 12px rgba(239, 68, 68, 0.12),
-    0 3px 10px rgba(0,0,0,0.5);
-}
-
-/* Active path cell */
 .cellPath {
-  background:
-    linear-gradient(135deg, rgba(255,255,255,0.45) 0%, transparent 50%),
-    linear-gradient(160deg, #cbd5e1 0%, #94a3b8 100%);
-  border-color: rgba(226, 232, 240, 0.85);
-  box-shadow:
-    inset 1px 1px 0 rgba(255,255,255,0.5),
-    inset -1px -1px 0 rgba(0,0,0,0.35),
-    inset 0 2px 8px rgba(0,0,0,0.25),
-    0 0 16px rgba(203, 213, 225, 0.35),
-    0 3px 10px rgba(0,0,0,0.5);
+  background: #cbd5e1;
+  border-color: #e2e8f0;
   animation: global(cellPop) 0.26s var(--ease-out) both;
   z-index: 3;
 }
 
-/* Won cells */
 .cellWon {
-  background:
-    linear-gradient(135deg, rgba(74,222,128,0.15) 0%, transparent 50%),
-    linear-gradient(160deg, #0f2a18 0%, #09190f 100%);
-  /* Thin gold edge on a solved chain */
-  border-color: rgba(212, 175, 55, 0.7);
-  box-shadow:
-    inset 1px 1px 0 rgba(74,222,128,0.15),
-    inset -1px -1px 0 rgba(0,0,0,0.3),
-    0 0 14px rgba(74, 222, 128, 0.2),
-    0 3px 10px rgba(0,0,0,0.5);
+  background: #12291b;
+  border-color: rgba(74, 222, 128, 0.6);
 }
 
 /* ── Cell word ──────────────────────────────────────────────────── */
 .cellWord {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(0.48rem, 2.1vw, 0.68rem);
-  font-weight: 800;
+  font-size: clamp(0.5rem, 2.2vw, 0.7rem);
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-align: center;
-  color: #9aa6b6;
+  color: #c3ccd8;
   text-transform: uppercase;
   line-height: 1.1;
   pointer-events: none;
-  /* Engraved look: shadow below + subtle highlight above */
-  text-shadow:
-    0 1px 3px rgba(0,0,0,0.9),
-    0 -1px 0 rgba(255,255,255,0.05);
 }
 
 .cellStart .cellWord {
   color: #6ee7a0;
-  text-shadow: 0 0 10px rgba(34,197,94,0.5), 0 1px 3px rgba(0,0,0,0.8);
 }
 
 .cellEnd .cellWord {
   color: #fca5a5;
-  text-shadow: 0 0 10px rgba(239,68,68,0.5), 0 1px 3px rgba(0,0,0,0.8);
 }
 
 .cellPath .cellWord {
   color: #0f172a;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.45);
 }
 
 .cellWon .cellWord {
   color: #86efac;
-  text-shadow: 0 0 10px rgba(74,222,128,0.6), 0 1px 2px rgba(0,0,0,0.8);
 }
 
 /* START / END badge */
 .cellBadge {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font);
   font-size: clamp(0.28rem, 1vw, 0.38rem);
   font-weight: 700;
   letter-spacing: 0.06em;

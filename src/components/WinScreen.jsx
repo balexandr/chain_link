@@ -57,17 +57,6 @@ export default function WinScreen({ attempts, elapsedSeconds, puzzleNumber, gene
   return (
     <div className={`${styles.overlay} ${showContent ? styles.visible : ''}`}>
       <div className={styles.modal}>
-        <div className={styles.starsContainer} aria-hidden="true">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className={styles.star} style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${1.5 + Math.random() * 2}s`,
-              '--size': `${3 + Math.random() * 5}px`,
-            }} />
-          ))}
-        </div>
 
         <div className={styles.resultHeader}>
           <button className={styles.dismissBtn} onClick={onDismiss} aria-label="Close"><IconClose /></button>
