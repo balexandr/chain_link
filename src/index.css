@@ -20,6 +20,10 @@
   --accent-subtle: rgba(148, 163, 184, 0.14);
   /* Text on accent-filled buttons: steel is light, so dark text reads best. */
   --on-accent: #0b0f14;
+  /* Gold: secondary accent, used sparingly for warmth (wins, highlights). */
+  --gold: #d4af37;
+  --gold-hover: #e6c65c;
+  --gold-subtle: rgba(212, 175, 55, 0.14);
   --start: #22c55e;
   --start-subtle: rgba(34, 197, 94, 0.15);
   --end: #ef4444;
@@ -131,6 +135,12 @@ button {
   cursor: pointer;
   border: none;
   outline: none;
+}
+
+/* Keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 @keyframes fadeIn {

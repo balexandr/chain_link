@@ -45,9 +45,9 @@
   width: var(--size, 4px);
   height: var(--size, 4px);
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--gold);
   animation: starFloat linear infinite, starPulse ease-in-out infinite;
-  box-shadow: 0 0 4px var(--accent), 0 0 8px rgba(148, 163, 184, 0.35);
+  box-shadow: 0 0 4px var(--gold), 0 0 8px rgba(212, 175, 55, 0.4);
 }
 
 .star:nth-child(odd) {
@@ -103,7 +103,7 @@
 .ratingEmoji {
   display: flex;
   justify-content: center;
-  color: var(--accent);
+  color: var(--gold);
   margin-bottom: 4px;
 }
 
@@ -112,7 +112,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   margin-bottom: 4px;
-  color: var(--text);
+  color: var(--gold);
 }
 
 .subtitle {
