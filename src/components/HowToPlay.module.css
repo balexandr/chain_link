@@ -9,7 +9,7 @@
   justify-content: center;
   z-index: 200;
   padding: 20px;
-  animation: fadeInOverlay 0.2s ease;
+  animation: global(fadeInOverlay) 0.2s ease;
 }
 
 .modal {
@@ -19,7 +19,7 @@
   padding: 28px 22px 22px;
   max-width: 400px;
   width: 100%;
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: global(slideUp) 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   max-height: 90dvh;
   overflow-y: auto;
 }
@@ -148,12 +148,12 @@
   width: 100%;
   padding: 14px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.95rem;
   font-weight: 700;
   border-radius: var(--radius-md);
   transition: background 0.15s, transform 0.1s;
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.25);
+  box-shadow: 0 2px 8px rgba(148, 163, 184, 0.25);
 }
 
 .playButton:hover { background: var(--accent-hover); }

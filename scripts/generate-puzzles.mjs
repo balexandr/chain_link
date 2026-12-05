@@ -1,21 +1,25 @@
 #!/usr/bin/env node
-// Chain Link puzzle generator — 2026-09-03 difficulty bump.
+// Chain Link puzzle generator, from the 2026-09-03 difficulty bump.
 // See GAME_DESIGN.md for why (4x4/length-7 was solvable in seconds).
 //
 // Grid: 5x5. Chain length: 9-10 words. Puzzles are built by random-
 // walking a curated graph of real English compound words/phrases,
 // then threading that word chain onto a self-avoiding path on the
 // grid. Remaining cells are filled with other graph words (unused
-// this puzzle) as visual noise — the game only ever checks the
+// this puzzle) as visual noise. The game only ever checks the
 // explicit `connections` list on submit (see useGameState.js), never
 // a live dictionary, so filler words can never accidentally create a
 // false-valid move.
 //
-// Usage: node scripts/generate-puzzles.mjs [--from=YYYY-MM-DD] [--to=YYYY-MM-DD] [--dry-run]
+// Usage: node scripts/generate-puzzles.mjs [--from=YYYY-MM-DD] [--to=YYYY-MM-DD]
+//   [--dry-run] [--cooldown=N] [--respect-future] [--salt=X] [--progress] [--force]
+// Defaults: --from is the day after the last existing puzzle, --to is 90
+// days later. Dates on or before today (ET) need --force (see range.mjs).
 
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { resolveRange, todayEt } from './range.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUZZLES_PATH = path.join(__dirname, '..', 'src', 'data', 'puzzles.json');
@@ -237,7 +241,7 @@ const EDGES = [
   ['UP', 'SHOT'],
   ['SNAP', 'SHOT'], ['SNAP', 'SHOT'], ['SNAP', 'DRAGON'], ['SNAP', 'SHOT'],
 
-  // Second batch, added 2026-11-05 — user said the puzzles were getting
+  // Second batch, added 2026-11-05: user said the puzzles were getting
   // repetitive even after the 2026-11-03 cooldown fix (see buildChain's
   // comments). Root cause the cooldown alone couldn't fix: several of
   // the graph's busiest sinks (BOARD, WAY, GROUND) had exactly ONE
@@ -281,12 +285,12 @@ const EDGES = [
   ['NORTH', 'STAR'],
   ['DESERT', 'ISLAND'], ['LAND', 'SLIDE'], ['MUD', 'SLIDE'],
 
-  // Third batch, added 2026-11-16 — user said similar words were still
+  // Third batch, added 2026-11-16: user said similar words were still
   // showing up daily even after the 11-03/11-05 fixes. Checked what the
   // user actually experienced: 154 of the 167 played days predate both
   // fixes entirely (can't touch already-played content), and even the
   // 11 days that DID use the fixed generator still showed some words
-  // (BACK, WORK, PLAY, MARK, BOOK, DOWN) repeating every ~3-4 days —
+  // (BACK, WORK, PLAY, MARK, BOOK, DOWN) repeating every ~3-4 days,
   // real, not just stale perception, since 407 words wasn't quite deep
   // enough for a 7-day cooldown to fully hide. Two more structural
   // fixes plus a much bigger infusion this time:
@@ -1126,7 +1130,7 @@ function weightedPick(arr, lastUsed, dayNum, rand, uses) {
 // ── Random-walk a word chain of target length through the graph ────
 // `cooldown` is the minimum number of days a word must sit idle
 // before it's allowed to reappear. This targets what players actually
-// notice — the SAME word showing up every few days — rather than
+// notice (the SAME word showing up every few days) rather than
 // capping lifetime totals, which a structural chokepoint (e.g. WAY's
 // only outgoing edge is WAY->SIDE, or THRESHOLD/STRANGLEHOLD/
 // STRONGHOLD all only going to HOLD) can't honor forever anyway: a
@@ -1330,11 +1334,10 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return [k, v ?? true];
 }));
 
-const FROM = args.from || '2026-09-09';
-const TO = args.to || '2026-12-31';
 const DRY_RUN = !!args['dry-run'];
 
 const existing = JSON.parse(readFileSync(PUZZLES_PATH, 'utf8'));
+const { from: FROM, to: TO } = resolveRange(args, Object.keys(existing), todayEt());
 const dates = dateRange(FROM, TO);
 const regenSet = new Set(dates);
 
@@ -1375,7 +1378,7 @@ console.log(`Generated ${generated} puzzles from ${FROM} to ${TO} (grid ${GRID_S
 console.log(`Vocabulary size: ${VOCAB.length} words, ${EDGES.length} edges.`);
 
 if (DRY_RUN) {
-  console.log('Dry run — not writing. Sample puzzle:', JSON.stringify(existing[dates[0]], null, 2));
+  console.log('Dry run, not writing. Sample puzzle:', JSON.stringify(existing[dates[0]], null, 2));
 } else {
   const sortedKeys = Object.keys(existing).sort();
   const out = {};

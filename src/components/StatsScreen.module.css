@@ -9,7 +9,7 @@
   justify-content: center;
   z-index: 200;
   padding: 20px;
-  animation: fadeInOverlay 0.2s ease;
+  animation: global(fadeInOverlay) 0.2s ease;
 }
 
 .modal {
@@ -19,7 +19,7 @@
   padding: 24px 22px 22px;
   max-width: 360px;
   width: 100%;
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: global(slideUp) 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .header {
@@ -131,7 +131,7 @@
   width: 100%;
   padding: 13px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.92rem;
   font-weight: 700;
   border-radius: var(--radius-md);

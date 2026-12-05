@@ -7,27 +7,29 @@
 }
 
 :root {
-  --bg: #0d0b14;
-  --bg-surface: #120f1e;
-  --surface: #1a1728;
-  --surface-hover: #221f30;
-  --surface-elevated: #2a2738;
-  --text: #e8e0f8;
-  --text-secondary: #a094c8;
-  --text-dim: #4a4268;
-  --accent: #a855f7;
-  --accent-hover: #c084fc;
-  --accent-subtle: rgba(168, 85, 247, 0.12);
+  --bg: #0b0f14;
+  --bg-surface: #10151c;
+  --surface: #171e27;
+  --surface-hover: #1f2731;
+  --surface-elevated: #28313c;
+  --text: #e8edf3;
+  --text-secondary: #a3afbf;
+  --text-dim: #4b5666;
+  --accent: #94a3b8;
+  --accent-hover: #cbd5e1;
+  --accent-subtle: rgba(148, 163, 184, 0.14);
+  /* Text on accent-filled buttons: steel is light, so dark text reads best. */
+  --on-accent: #0b0f14;
   --start: #22c55e;
   --start-subtle: rgba(34, 197, 94, 0.15);
   --end: #ef4444;
   --end-subtle: rgba(239, 68, 68, 0.15);
-  --path: rgba(168, 85, 247, 0.22);
-  --path-border: rgba(168, 85, 247, 0.75);
+  --path: rgba(148, 163, 184, 0.22);
+  --path-border: rgba(148, 163, 184, 0.75);
   --correct: #4ade80;
   --correct-subtle: rgba(74, 222, 128, 0.1);
-  --wrong: #fb7185;
-  --wrong-subtle: rgba(251, 113, 133, 0.1);
+  --wrong: #f87171;
+  --wrong-subtle: rgba(248, 113, 113, 0.1);
   --border: rgba(255, 255, 255, 0.07);
   --border-hover: rgba(255, 255, 255, 0.13);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -51,13 +53,13 @@ html, body {
 }
 
 body {
-  background-color: #0a0812;
+  background-color: #090c11;
   background-image:
-    /* Atmospheric purple glow from top */
-    radial-gradient(ellipse at 50% -5%, rgba(168, 85, 247, 0.1) 0%, transparent 55%),
+    /* Atmospheric steel glow from top */
+    radial-gradient(ellipse at 50% -5%, rgba(148, 163, 184, 0.1) 0%, transparent 55%),
     /* Corner ambient shadow */
-    radial-gradient(ellipse at 0% 100%, rgba(80, 30, 130, 0.08) 0%, transparent 40%),
-    radial-gradient(ellipse at 100% 100%, rgba(80, 30, 130, 0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 0% 100%, rgba(71, 85, 105, 0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%, rgba(71, 85, 105, 0.08) 0%, transparent 40%),
     /* Horizontal stone block mortar lines */
     repeating-linear-gradient(
       0deg,
@@ -71,7 +73,7 @@ body {
       rgba(255,255,255,0.014) 79px, rgba(255,255,255,0.014) 81px
     ),
     /* Dark stone base */
-    linear-gradient(180deg, #0f0c1a 0%, #070510 100%);
+    linear-gradient(180deg, #0d1117 0%, #05070a 100%);
   background-attachment: fixed;
 }
 
@@ -91,7 +93,7 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle 70px at 50% 50%, rgba(168, 85, 247, 0.14) 0%, transparent 70%);
+  background: radial-gradient(circle 70px at 50% 50%, rgba(148, 163, 184, 0.14) 0%, transparent 70%);
   animation: chainWalk 16s steps(6) infinite;
   z-index: 0;
 }
@@ -112,7 +114,7 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.06) 0%, transparent 50%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(148, 163, 184, 0.06) 0%, transparent 50%);
   animation: torchFlicker 5s ease-in-out infinite;
   z-index: 0;
 }
@@ -146,13 +148,6 @@ button {
   to   { opacity: 1; }
 }
 
-@keyframes bounceIn {
-  0%   { transform: scale(0.3); opacity: 0; }
-  50%  { transform: scale(1.05); }
-  70%  { transform: scale(0.95); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.5; }
@@ -162,11 +157,6 @@ button {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.1); }
   100% { transform: scale(1); }
-}
-
-@keyframes pathGlow {
-  0%, 100% { box-shadow: 0 0 6px var(--path-border); }
-  50%       { box-shadow: 0 0 14px var(--accent); }
 }
 
 @keyframes bubbleFloat {

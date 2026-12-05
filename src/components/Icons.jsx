@@ -1,9 +1,9 @@
 // Small line-art icon set replacing emoji in Chain Link's UI. Matches
 // the style the header's stats icon already established (24x24
 // viewBox, stroke-based, currentColor, rounded caps). Share text is NOT
-// touched by this: generateShareText() in useGameState.js and the
-// matching hand-built preview in WinScreen.jsx both build plain text
-// sent via SMS/clipboard, a custom icon can't survive that trip, so
+// touched by this: buildShareText() in utils/game.js builds plain text
+// sent via SMS/clipboard (WinScreen previews the same text), a custom
+// icon can't survive that trip, so
 // 🔗/⏱/🎯 stay real Unicode there. The "→" arrows inside How To Play's
 // prose (FIRE→PLACE, the example caption) are typographic word
 // connectors in running text, not UI icons, also left alone.

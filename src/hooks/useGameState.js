@@ -1,20 +1,14 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import puzzles from '../data/puzzles.json';
+import { getTodayKey, getPuzzleNumber, parseSavedState, validatePath, endsAt, buildShareText } from '../utils/game';
 
 const STORAGE_KEY = 'chain-link-game-state';
-const EPOCH = '2026-06-09';
+// How often an open tab checks whether midnight ET has passed.
+const DATE_CHECK_MS = 15000;
 
-function getTodayKey() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-}
-
-function loadState(dateKey) {
+function loadState(dateKey, gridSize) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw);
-    if (saved.dateKey !== dateKey) return null;
-    return saved;
+    return parseSavedState(localStorage.getItem(STORAGE_KEY), dateKey, gridSize);
   } catch { return null; }
 }
 
@@ -22,41 +16,42 @@ function saveState(state) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
 }
 
-// Check if two [row,col] positions are 4-directionally adjacent
-function isAdjacent([r1, c1], [r2, c2]) {
-  return (Math.abs(r1 - r2) + Math.abs(c1 - c2)) === 1;
-}
-
-// Validate that every consecutive pair in path appears in connections in
-// that exact order, so the words the player walks always read as the real
-// compound (e.g. CAT -> WALK for catwalk, never WALK -> CAT).
-function validatePath(path, grid, connections) {
-  for (let i = 0; i < path.length - 1; i++) {
-    const wordA = grid[path[i][0]][path[i][1]];
-    const wordB = grid[path[i + 1][0]][path[i + 1][1]];
-    const valid = connections.some(([a, b]) => a === wordA && b === wordB);
-    if (!valid) return false;
-  }
-  return true;
+// Today's ET date, re-checked on a timer and when the tab comes back into
+// view, so a tab left open overnight rolls over to the new puzzle.
+function useTodayKey() {
+  const [dateKey, setDateKey] = useState(getTodayKey);
+  useEffect(() => {
+    const check = () => setDateKey(getTodayKey());
+    const id = setInterval(check, DATE_CHECK_MS);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+  return dateKey;
 }
 
 export function useGameState() {
-  const dateKey = getTodayKey();
+  const dateKey = useTodayKey();
   const puzzle = puzzles[dateKey] || null;
-  const puzzleNumber = Math.floor((new Date(dateKey) - new Date(EPOCH)) / 86400000) + 1;
+  const puzzleNumber = getPuzzleNumber(dateKey);
 
   const [path, setPathState] = useState([]);
   const [gameStatus, setGameStatus] = useState('playing');
   const [attempts, setAttempts] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
-  const [initialized, setInitialized] = useState(false);
   const [winPath, setWinPath] = useState(null);
+  // Whether the once-per-day win side effects (stats, history, share-all)
+  // have run for today's win. Saved so a reload doesn't repeat them.
+  const [winRecorded, setWinRecorded] = useState(false);
+  // The day the state above belongs to; null until the first load.
+  const [loadedDateKey, setLoadedDateKey] = useState(null);
 
   const timerRef = useRef(null);
   const elapsedRef = useRef(0);
 
-  // Timer tick
   useEffect(() => {
     if (timerRunning) {
       timerRef.current = setInterval(() => {
@@ -69,33 +64,29 @@ export function useGameState() {
     return () => clearInterval(timerRef.current);
   }, [timerRunning]);
 
-  // Init
-  useEffect(() => {
-    if (!puzzle) { setInitialized(true); return; }
-
-    const saved = loadState(dateKey);
-    if (saved) {
-      setAttempts(saved.attempts);
-      setGameStatus(saved.gameStatus);
-      elapsedRef.current = saved.elapsedSeconds;
-      setElapsedSeconds(saved.elapsedSeconds);
-      if (saved.winPath) {
-        setWinPath(saved.winPath);
-        setPathState(saved.winPath);
-      }
-      // Don't restart timer if game is over
-      if (saved.gameStatus === 'playing') setTimerRunning(true);
-    } else {
-      setTimerRunning(true);
-    }
-    setInitialized(true);
+  // Load the day's saved progress, or start fresh. Runs on mount and again
+  // when the date rolls over, so nothing carries over from yesterday.
+  // Layout effect so a stale board is never painted on the new day.
+  useLayoutEffect(() => {
+    const saved = puzzle ? loadState(dateKey, puzzle.grid.length) : null;
+    elapsedRef.current = saved?.elapsedSeconds ?? 0;
+    setElapsedSeconds(elapsedRef.current);
+    setAttempts(saved?.attempts ?? 0);
+    setGameStatus(saved?.gameStatus ?? 'playing');
+    setWinPath(saved?.winPath ?? null);
+    setPathState(saved?.winPath ?? []);
+    setWinRecorded(saved?.winRecorded ?? false);
+    setTimerRunning(!!puzzle && (saved?.gameStatus ?? 'playing') === 'playing');
+    setLoadedDateKey(dateKey);
   }, [dateKey]);
 
-  // Persist
+  const initialized = loadedDateKey !== null;
+  const ready = loadedDateKey === dateKey;
+
   useEffect(() => {
-    if (!initialized || !puzzle) return;
-    saveState({ dateKey, attempts, gameStatus, elapsedSeconds, winPath });
-  }, [attempts, gameStatus, elapsedSeconds, winPath, initialized]);
+    if (!ready || !puzzle) return;
+    saveState({ dateKey, attempts, gameStatus, elapsedSeconds, winPath, winRecorded });
+  }, [ready, attempts, gameStatus, elapsedSeconds, winPath, winRecorded]);
 
   const setPath = useCallback((newPath) => {
     if (gameStatus !== 'playing') return;
@@ -109,31 +100,25 @@ export function useGameState() {
 
   const submitPath = useCallback((currentPath) => {
     if (!puzzle || gameStatus !== 'playing') return;
+    if (!endsAt(currentPath, puzzle.end)) return;
 
-    const [er, ec] = puzzle.end;
-    const last = currentPath[currentPath.length - 1];
-    if (!last || last[0] !== er || last[1] !== ec) return;
-
-    const valid = validatePath(currentPath, puzzle.grid, puzzle.connections);
     setAttempts((a) => a + 1);
-
-    if (valid) {
+    if (validatePath(currentPath, puzzle.grid, puzzle.connections)) {
       setTimerRunning(false);
       setGameStatus('won');
       setWinPath(currentPath);
       setPathState(currentPath);
     } else {
-      // Invalid path — shake and reset after short delay
+      // Leave the wrong path up briefly, then clear it.
       setTimeout(() => setPathState([]), 600);
     }
   }, [puzzle, gameStatus]);
 
+  const markWinRecorded = useCallback(() => setWinRecorded(true), []);
+
   const generateShareText = useCallback(() => {
     if (!puzzle || !winPath) return '';
-    const mm = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-    const ss = String(elapsedSeconds % 60).padStart(2, '0');
-    const accuracy = attempts > 0 ? Math.round((1 / attempts) * 100) : 100;
-    return `Chain Link #${puzzleNumber} 🔗\n⏱ ${mm}:${ss}  •  ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}  •  🎯 ${accuracy}%`;
+    return buildShareText({ puzzleNumber, elapsedSeconds, attempts });
   }, [puzzle, winPath, elapsedSeconds, attempts, puzzleNumber]);
 
   return {
@@ -142,10 +127,13 @@ export function useGameState() {
     path: winPath && gameStatus === 'won' ? winPath : path,
     attempts,
     initialized,
+    ready,
     dateKey,
     puzzleNumber,
     elapsedSeconds,
     timerRunning,
+    winRecorded,
+    markWinRecorded,
     submitPath,
     resetPath,
     setPath,

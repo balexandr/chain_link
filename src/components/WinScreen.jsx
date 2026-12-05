@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
 import { IconClose, IconCheckmark, IconShare, IconTrophy, IconBolt, IconTarget, IconFlame, IconCheckCircle, IconBulb, IconRibbon, IconLeaderboard } from './Icons';
 import { copyToClipboard } from '../utils/shareAll';
+import { formatTime, getAccuracy, buildShareText, msUntilNextEtMidnight } from '../utils/game';
 import styles from './WinScreen.module.css';
 
 function getTimeToMidnight() {
-  const now = new Date();
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  tomorrow.setHours(0, 0, 0, 0);
-  const diff = tomorrow - now;
+  const diff = msUntilNextEtMidnight();
   return {
     hours: Math.floor(diff / 3600000),
     minutes: Math.floor((diff % 3600000) / 60000),
@@ -17,10 +14,6 @@ function getTimeToMidnight() {
 }
 
 function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatTime(s) {
-  return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-}
 
 function getRating(attempts, seconds) {
   if (attempts === 1 && seconds < 60) return { Icon: IconTrophy, label: 'Flawless' };
@@ -32,7 +25,7 @@ function getRating(attempts, seconds) {
   return { Icon: IconRibbon, label: 'Determined' };
 }
 
-export default function WinScreen({ puzzle, path, attempts, elapsedSeconds, puzzleNumber, generateShareText, stats, winPct, onDismiss, onViewLeaderboard }) {
+export default function WinScreen({ attempts, elapsedSeconds, puzzleNumber, generateShareText, stats, onDismiss, onViewLeaderboard }) {
   const [copied, setCopied] = useState(false);
   const [countdown, setCountdown] = useState(getTimeToMidnight());
   const [showContent, setShowContent] = useState(false);
@@ -48,7 +41,8 @@ export default function WinScreen({ puzzle, path, attempts, elapsedSeconds, puzz
   }, []);
 
   const rating = getRating(attempts, elapsedSeconds);
-  const accuracy = attempts > 0 ? Math.round((1 / attempts) * 100) : 100;
+  const accuracy = getAccuracy(attempts);
+  const shareLines = buildShareText({ puzzleNumber, elapsedSeconds, attempts }).split('\n');
 
   const handleShare = async () => {
     const text = generateShareText();
@@ -105,8 +99,8 @@ export default function WinScreen({ puzzle, path, attempts, elapsedSeconds, puzz
             <span className={styles.statLabel}>Played</span>
           </div>
           <div className={styles.statItem}>
-            <span className={styles.statValue}>{winPct}%</span>
-            <span className={styles.statLabel}>Win %</span>
+            <span className={styles.statValue}>{formatTime(stats.bestTime)}</span>
+            <span className={styles.statLabel}>Best time</span>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.currentStreak}</span>
@@ -121,10 +115,9 @@ export default function WinScreen({ puzzle, path, attempts, elapsedSeconds, puzz
         <div className={styles.sharePreview}>
           <p className={styles.sharePreviewLabel}>Share text</p>
           <div className={styles.sharePreviewBox}>
-            <span className={styles.sharePreviewLine}>Chain Link #{puzzleNumber} 🔗</span>
-            <span className={styles.sharePreviewLine}>
-              ⏱ {formatTime(elapsedSeconds)}  •  {attempts} {attempts === 1 ? 'attempt' : 'attempts'}  •  🎯 {accuracy}%
-            </span>
+            {shareLines.map((line) => (
+              <span key={line} className={styles.sharePreviewLine}>{line}</span>
+            ))}
           </div>
         </div>
 

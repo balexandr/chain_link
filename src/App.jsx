@@ -14,8 +14,19 @@ import { toLeaderboardScore } from './utils/leaderboardScore';
 import { fetchTodayBoard, findMyRow, wouldQualify } from './utils/leaderboard';
 import { IconCheckmark, IconShare, IconLink, IconLeaderboard } from './components/Icons';
 import { recordHistory } from './lib/history';
+import { formatTime } from './utils/game';
 
 const HOW_TO_PLAY_KEY = 'chain-link-how-to-play-seen';
+
+function Logo() {
+  return (
+    <h1 className={styles.logo}>
+      <span className={styles.logoChain}>Chain</span>
+      <GameLogo />
+      <span className={styles.logoLink}>Link</span>
+    </h1>
+  );
+}
 
 export default function App() {
   const {
@@ -28,18 +39,22 @@ export default function App() {
     puzzleNumber,
     elapsedSeconds,
     timerRunning,
+    ready,
+    winRecorded,
+    markWinRecorded,
     submitPath,
     resetPath,
     setPath,
     generateShareText,
   } = useGameState();
 
-  const { stats, winPct, recordGame } = useStats();
+  const { stats, recordGame } = useStats();
 
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [winDismissed, setWinDismissed] = useState(false);
+  const [checkLeaderboard, setCheckLeaderboard] = useState(false);
   const [shareAllCount, setShareAllCount] = useState(0);
   const [shareAllCopied, setShareAllCopied] = useState(false);
   const currentYear = new Date().getFullYear();
@@ -55,20 +70,27 @@ export default function App() {
     try { localStorage.setItem(HOW_TO_PLAY_KEY, '1'); } catch {}
   };
 
+  // A new day starts with the win screen allowed to show again.
+  useEffect(() => { setWinDismissed(false); }, [dateKey]);
+
+  // Once per day's win: stats, share-all entry, profile history, and a
+  // leaderboard check. winRecorded is saved, so a reload doesn't repeat it.
   useEffect(() => {
-    if (gameStatus === 'won') {
-      recordGame(dateKey, attempts, elapsedSeconds);
-      recordTodayShare('chainlink', dateKey, generateShareText());
-      recordHistory('chain-link', 'won', toLeaderboardScore(elapsedSeconds).scoreDisplay);
-    }
-  }, [gameStatus]);
+    if (!ready || gameStatus !== 'won' || winRecorded) return;
+    recordGame(dateKey, elapsedSeconds);
+    recordTodayShare('chainlink', dateKey, generateShareText());
+    recordHistory('chain-link', 'won', toLeaderboardScore(elapsedSeconds).scoreDisplay);
+    setCheckLeaderboard(true);
+    markWinRecorded();
+  }, [ready, gameStatus, winRecorded]);
 
   // Auto-opens the leaderboard (initials prompt included) a beat after
   // a qualifying win, instead of making the player click "today's
   // leaderboard" to find out they made the cut.
   useEffect(() => {
-    if (gameStatus !== 'won') return;
+    if (!checkLeaderboard) return;
     const t = setTimeout(() => {
+      setCheckLeaderboard(false);
       const pending = toLeaderboardScore(elapsedSeconds);
       fetchTodayBoard('chain-link', dateKey).then((board) => {
         if (!board.config) return;
@@ -80,7 +102,7 @@ export default function App() {
     }, 2000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameStatus]);
+  }, [checkLeaderboard]);
 
   useEffect(() => {
     setShareAllCount(getCompletedTodayCount(dateKey));
@@ -115,14 +137,6 @@ export default function App() {
       <a href="https://noodlegames.co/privacy" target="_blank" rel="noopener noreferrer" className={styles.footerPrivacy}>Privacy Policy</a>
       <span className={styles.footerCopy}>© {currentYear} NoodleGames.co</span>
     </footer>
-  );
-
-  const Logo = () => (
-    <h1 className={styles.logo}>
-      <span className={styles.logoChain}>Chain</span>
-      <GameLogo />
-      <span className={styles.logoLink}>Link</span>
-    </h1>
   );
 
   if (!initialized) return null;
@@ -203,21 +217,18 @@ export default function App() {
 
       {gameStatus === 'won' && !winDismissed && (
         <WinScreen
-          puzzle={puzzle}
-          path={path}
           attempts={attempts}
           elapsedSeconds={elapsedSeconds}
           puzzleNumber={puzzleNumber}
           generateShareText={generateShareText}
           stats={stats}
-          winPct={winPct}
           onDismiss={() => setWinDismissed(true)}
           onViewLeaderboard={() => setShowLeaderboard(true)}
         />
       )}
 
       {showHowToPlay && <HowToPlay onClose={dismissHowToPlay} />}
-      {showStats && <StatsScreen stats={stats} winPct={winPct} onClose={() => setShowStats(false)} />}
+      {showStats && <StatsScreen stats={stats} onClose={() => setShowStats(false)} />}
       {showLeaderboard && (
         <LeaderboardPanel
           dateKey={dateKey}
@@ -229,10 +240,4 @@ export default function App() {
       {footer}
     </div>
   );
-}
-
-function formatTime(s) {
-  const m = Math.floor(s / 60);
-  const sec = s % 60;
-  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }

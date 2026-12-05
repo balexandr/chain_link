@@ -1,65 +1,34 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { parseStats, applyWin, expireStreak } from '../utils/stats';
+import { getTodayKey } from '../utils/game';
 
 const STATS_KEY = 'chain-link-stats';
 
-function getDefaultStats() {
-  return {
-    gamesPlayed: 0,
-    gamesWon: 0,
-    currentStreak: 0,
-    maxStreak: 0,
-    bestTime: null,
-    totalTime: 0,
-    lastCompletedDate: null,
-  };
-}
-
-function loadStats() {
+function readStats() {
   try {
-    const raw = localStorage.getItem(STATS_KEY);
-    if (!raw) return getDefaultStats();
-    return { ...getDefaultStats(), ...JSON.parse(raw) };
-  } catch { return getDefaultStats(); }
+    return parseStats(localStorage.getItem(STATS_KEY));
+  } catch {
+    return parseStats(null);
+  }
 }
 
 function saveStats(stats) {
   try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
 }
 
-function isConsecutiveDay(dateA, dateB) {
-  if (!dateA || !dateB) return false;
-  const diff = Math.abs(new Date(dateB) - new Date(dateA));
-  return diff >= 86400000 && diff < 172800000;
+// A streak that lapsed while the player was away shows (and saves) as 0.
+function loadStats() {
+  return expireStreak(readStats(), getTodayKey());
 }
 
 export function useStats() {
   const [stats, setStats] = useState(loadStats);
 
-  const recordGame = useCallback((dateKey, attempts, elapsedSeconds) => {
-    setStats((prev) => {
-      if (prev.lastCompletedDate === dateKey) return prev;
-      const next = { ...prev };
-      next.gamesPlayed += 1;
-      next.gamesWon += 1;
-      next.totalTime += elapsedSeconds;
-      next.lastCompletedDate = dateKey;
-      if (next.bestTime === null || elapsedSeconds < next.bestTime) {
-        next.bestTime = elapsedSeconds;
-      }
-      if (isConsecutiveDay(prev.lastCompletedDate, dateKey) || prev.gamesPlayed === 0) {
-        next.currentStreak = prev.currentStreak + 1;
-      } else {
-        next.currentStreak = 1;
-      }
-      next.maxStreak = Math.max(next.maxStreak, next.currentStreak);
-      saveStats(next);
-      return next;
-    });
+  useEffect(() => { saveStats(stats); }, [stats]);
+
+  const recordGame = useCallback((dateKey, elapsedSeconds) => {
+    setStats((prev) => applyWin(prev, dateKey, elapsedSeconds));
   }, []);
 
-  const winPct = stats.gamesPlayed > 0
-    ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100)
-    : 0;
-
-  return { stats, winPct, recordGame };
+  return { stats, recordGame };
 }

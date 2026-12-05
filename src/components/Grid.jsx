@@ -1,16 +1,13 @@
 import { useRef, useCallback, useEffect } from 'react';
+import { endsAt, extendPath } from '../utils/game';
 import styles from './Grid.module.css';
-
-function isAdjacent([r1, c1], [r2, c2]) {
-  return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
-}
 
 function cellKey([r, c]) {
   return `${r},${c}`;
 }
 
 export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit, onReset }) {
-  const { grid, start, end, connections } = puzzle;
+  const { grid, start, end } = puzzle;
   const [sr, sc] = start;
   const [er, ec] = end;
   const rows = grid.length;
@@ -18,9 +15,7 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
 
   const drawingRef = useRef(false);
   const gridRef = useRef(null);
-  const cellRefs = useRef({});
 
-  const pathSet = new Set(path.map(cellKey));
   const won = gameStatus === 'won';
 
   const cellFromPoint = useCallback((x, y) => {
@@ -31,52 +26,47 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
     return [parseInt(cell.dataset.row), parseInt(cell.dataset.col)];
   }, []);
 
+  // Latest path, kept in a ref so pointer handlers can read and extend it
+  // without state updater functions. Side effects (submit, reset) must not
+  // run inside an updater: StrictMode calls updaters twice in dev.
+  const pathRef = useRef(path);
+  pathRef.current = path;
+
+  const updatePath = useCallback((next) => {
+    pathRef.current = next;
+    onPathChange(next);
+  }, [onPathChange]);
+
   const handlePointerDown = useCallback((e, r, c) => {
     if (won) return;
     if (r !== sr || c !== sc) return;
     e.preventDefault();
     drawingRef.current = true;
-    onPathChange([[r, c]]);
-  }, [won, sr, sc, onPathChange]);
+    updatePath([[r, c]]);
+  }, [won, sr, sc, updatePath]);
 
   const handlePointerMove = useCallback((e) => {
     if (!drawingRef.current || won) return;
     e.preventDefault();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const pos = cellFromPoint(clientX, clientY);
+    const point = e.touches ? e.touches[0] : e;
+    const pos = cellFromPoint(point.clientX, point.clientY);
     if (!pos) return;
-    const [r, c] = pos;
-    onPathChange((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
-      if (last[0] === r && last[1] === c) return prev;
-      if (prev.length >= 2) {
-        const secondLast = prev[prev.length - 2];
-        if (secondLast[0] === r && secondLast[1] === c) return prev.slice(0, -1);
-      }
-      if (!isAdjacent(last, [r, c])) return prev;
-      const prevSet = new Set(prev.map(cellKey));
-      if (prevSet.has(cellKey([r, c]))) return prev;
-      return [...prev, [r, c]];
-    });
-  }, [won, cellFromPoint]);
+    const next = extendPath(pathRef.current, pos);
+    if (next !== pathRef.current) updatePath(next);
+  }, [won, cellFromPoint, updatePath]);
 
   const handlePointerUp = useCallback((e) => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
     e.preventDefault();
-    onPathChange((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
-      if (last[0] === er && last[1] === ec) {
-        onSubmit(prev);
-      } else {
-        onReset();
-        return [];
-      }
-      return prev;
-    });
+    const current = pathRef.current;
+    if (current.length === 0) return;
+    if (endsAt(current, [er, ec])) {
+      onSubmit(current);
+    } else {
+      pathRef.current = [];
+      onReset();
+    }
   }, [er, ec, onSubmit, onReset]);
 
   useEffect(() => {
@@ -94,8 +84,17 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
     };
   }, [handlePointerMove, handlePointerUp]);
 
-  const pathIndex = {};
-  path.forEach((pos, i) => { pathIndex[cellKey(pos)] = i; });
+  const handleStart = (e) => {
+    const cell = e.target.closest('[data-row]');
+    if (cell) handlePointerDown(e, parseInt(cell.dataset.row), parseInt(cell.dataset.col));
+  };
+
+  // SVG coordinates are percentages, one cell = 100 / size.
+  const cellW = 100 / cols;
+  const cellH = 100 / rows;
+
+  // cell key -> position in the current path
+  const pathIndex = new Map(path.map((pos, i) => [cellKey(pos), i]));
 
   return (
     <div className={styles.boardFrame}>
@@ -108,32 +107,17 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
       <div
         className={styles.gridWrap}
         ref={gridRef}
-        onMouseDown={(e) => {
-          const cell = e.target.closest('[data-row]');
-          if (cell) handlePointerDown(e, parseInt(cell.dataset.row), parseInt(cell.dataset.col));
-        }}
-        onTouchStart={(e) => {
-          const cell = e.target.closest('[data-row]');
-          if (cell) handlePointerDown(e, parseInt(cell.dataset.row), parseInt(cell.dataset.col));
-        }}
+        onMouseDown={handleStart}
+        onTouchStart={handleStart}
       >
         <svg className={styles.pathSvg} aria-hidden="true">
-          {path.map((pos, i) => {
-            if (i === 0) return null;
-            const prev = path[i - 1];
-            const [r1, c1] = prev;
-            const [r2, c2] = pos;
-            const cellW = 100 / cols;
-            const cellH = 100 / rows;
-            const x1 = (c1 + 0.5) * cellW;
-            const y1 = (r1 + 0.5) * cellH;
-            const x2 = (c2 + 0.5) * cellW;
-            const y2 = (r2 + 0.5) * cellH;
+          {path.slice(1).map(([r2, c2], i) => {
+            const [r1, c1] = path[i];
             return (
               <line
-                key={`${i}`}
-                x1={`${x1}%`} y1={`${y1}%`}
-                x2={`${x2}%`} y2={`${y2}%`}
+                key={`${i + 1}`}
+                x1={`${(c1 + 0.5) * cellW}%`} y1={`${(r1 + 0.5) * cellH}%`}
+                x2={`${(c2 + 0.5) * cellW}%`} y2={`${(r2 + 0.5) * cellH}%`}
                 className={`${styles.pathLine} ${won ? styles.pathLineWon : ''}`}
               />
             );
@@ -148,8 +132,8 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
             row.map((word, c) => {
               const isStart = r === sr && c === sc;
               const isEnd = r === er && c === ec;
-              const inPath = pathSet.has(cellKey([r, c]));
-              const idx = pathIndex[cellKey([r, c])];
+              const idx = pathIndex.get(cellKey([r, c]));
+              const inPath = idx !== undefined;
 
               let cellClass = styles.cell;
               if (isStart) cellClass += ` ${styles.cellStart}`;
@@ -164,7 +148,6 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
                   data-row={r}
                   data-col={c}
                   style={inPath && !won ? { animationDelay: `${idx * 30}ms` } : undefined}
-                  ref={(el) => { cellRefs.current[cellKey([r, c])] = el; }}
                 >
                   <span className={styles.cellWord}>{word}</span>
                   {isStart && <span className={styles.cellBadge} style={{ color: 'var(--start)' }}>START</span>}

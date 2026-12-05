@@ -1,14 +1,8 @@
 import { IconClose } from './Icons';
+import { formatTime, formatDuration } from '../utils/game';
 import styles from './StatsScreen.module.css';
 
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatTime(s) {
-  if (s === null || s === undefined) return '--:--';
-  return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-}
-
-export default function StatsScreen({ stats, winPct, onClose }) {
+export default function StatsScreen({ stats, onClose }) {
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -23,8 +17,8 @@ export default function StatsScreen({ stats, winPct, onClose }) {
             <span className={styles.statLabel}>Played</span>
           </div>
           <div className={styles.statItem}>
-            <span className={styles.statValue}>{winPct}%</span>
-            <span className={styles.statLabel}>Win rate</span>
+            <span className={styles.statValue}>{formatDuration(stats.totalTime)}</span>
+            <span className={styles.statLabel}>Time played</span>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.currentStreak}</span>
