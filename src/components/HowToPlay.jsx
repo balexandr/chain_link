@@ -1,79 +1,69 @@
-import { IconDrag, IconLink, IconDirections, IconInfinity } from './Icons';
+import Tutorial from './Tutorial';
 import styles from './HowToPlay.module.css';
 
-export default function HowToPlay({ onClose }) {
+// 3x3 word grid; path FIRE > PLACE > MAT (FIREPLACE, PLACEMAT).
+const WORDS = ['FIRE', 'PLACE', 'SUN', 'DOG', 'MAT', 'CUP', 'BOX', 'TOP', 'HAT'];
+const PATH = [0, 1, 4];
+
+function PathDemo() {
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <h2 className={styles.title}>How to Play</h2>
-        <p className={styles.intro}>Draw a path from START to END where every step forms a compound word.</p>
-
-        <div className={styles.steps}>
-          <div className={styles.step}>
-            <span className={styles.stepIcon}><IconDrag /></span>
-            <div>
-              <p className={styles.stepTitle}>Press and drag</p>
-              <p className={styles.stepDesc}>Hold down on the <strong style={{ color: 'var(--start)' }}>green START</strong> cell and drag through the grid. Release on <strong style={{ color: 'var(--end)' }}>red END</strong> to submit.</p>
-            </div>
-          </div>
-          <div className={styles.step}>
-            <span className={styles.stepIcon}><IconLink /></span>
-            <div>
-              <p className={styles.stepTitle}>Chain compound words</p>
-              <p className={styles.stepDesc}>Each adjacent pair in your path must form a real compound word, e.g. FIRE→PLACE (FIREPLACE) or PLACE→MAT (PLACEMAT).</p>
-            </div>
-          </div>
-          <div className={styles.step}>
-            <span className={styles.stepIcon}><IconDirections /></span>
-            <div>
-              <p className={styles.stepTitle}>4-directional moves only</p>
-              <p className={styles.stepDesc}>Move up, down, left, or right, no diagonals. Lift your finger mid-path and it resets.</p>
-            </div>
-          </div>
-          <div className={styles.step}>
-            <span className={styles.stepIcon}><IconInfinity /></span>
-            <div>
-              <p className={styles.stepTitle}>Unlimited attempts</p>
-              <p className={styles.stepDesc}>Wrong path? Try again, your time keeps running and fewer attempts means higher accuracy on the share card.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.example}>
-          <p className={styles.exampleLabel}>Example path</p>
-          <div className={styles.exampleGrid}>
-            <div className={styles.exRow}>
-              <span className={`${styles.exCell} ${styles.exStart}`}>FIRE</span>
-              <span className={`${styles.exCell} ${styles.exPath}`}>PLACE</span>
-              <span className={styles.exCell}>DESK</span>
-              <span className={styles.exCell}>LAMP</span>
-            </div>
-            <div className={styles.exRow}>
-              <span className={styles.exCell}>RING</span>
-              <span className={`${styles.exCell} ${styles.exPath}`}>MAT</span>
-              <span className={styles.exCell}>WORK</span>
-              <span className={styles.exCell}>LIGHT</span>
-            </div>
-            <div className={styles.exRow}>
-              <span className={styles.exCell}>BELL</span>
-              <span className={`${styles.exCell} ${styles.exPath}`}>DOOR</span>
-              <span className={`${styles.exCell} ${styles.exPath}`}>BELL</span>
-              <span className={styles.exCell}>TOWER</span>
-            </div>
-            <div className={styles.exRow}>
-              <span className={styles.exCell}>BOOK</span>
-              <span className={styles.exCell}>SHELF</span>
-              <span className={`${styles.exCell} ${styles.exPath}`}>BOY</span>
-              <span className={`${styles.exCell} ${styles.exEnd}`}>SCOUT</span>
-            </div>
-          </div>
-          <p className={styles.exampleCaption}>FIREPLACE → PLACEMAT → DOORMAT → DOORBELL → BELLBOY → BOYSCOUT</p>
-        </div>
-
-        <button className={styles.playButton} onClick={onClose}>
-          Start playing
-        </button>
-      </div>
+    <div className={styles.grid}>
+      {WORDS.map((w, i) => {
+        const step = PATH.indexOf(i);
+        const cls = [styles.cell];
+        if (i === 0) cls.push(styles.start);
+        if (i === 4) cls.push(styles.end);
+        if (step >= 0) cls.push(styles.lit);
+        return (
+          <span key={w} className={cls.join(' ')} style={{ '--d': `${0.4 + step * 0.45}s` }}>
+            {w}
+            {i === 0 && <small>START</small>}
+            {i === 4 && <small>END</small>}
+          </span>
+        );
+      })}
     </div>
   );
+}
+
+function Pairs() {
+  const pairs = [['FIRE', 'PLACE'], ['PLACE', 'MAT']];
+  return (
+    <div className={styles.pairs}>
+      {pairs.map(([a, b], i) => (
+        <div key={a + b} className={styles.pair} style={{ '--d': `${i * 1.2}s` }}>
+          <span className={`${styles.chip} ${styles.left}`}>{a}</span>
+          <span className={`${styles.chip} ${styles.right}`}>{b}</span>
+          <span className={styles.joined}>{a + b}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Directions() {
+  const ok = 'M0,-30 L0,-50 M0,30 L0,50 M-30,0 L-50,0 M30,0 L50,0';
+  return (
+    <svg viewBox="-70 -70 140 140" className={styles.dirs} aria-hidden="true">
+      <path d={ok} className={styles.arrowOk} />
+      {[[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => (
+        <path key={`${dx}${dy}`} className={styles.headOk} d={`M${dx * 50 + dy * 6},${dy * 50 + dx * 6} L${dx * 58},${dy * 58} L${dx * 50 - dy * 6},${dy * 50 - dx * 6}`} />
+      ))}
+      <g className={styles.diag}>
+        <path d="M24,-24 L44,-44" />
+        <path d="M34,-46 L46,-46 L46,-34" />
+        <path className={styles.cross} d="M25,-45 L45,-25 M25,-25 L45,-45" />
+      </g>
+      <rect x="-22" y="-22" width="44" height="44" rx="9" className={styles.center} />
+    </svg>
+  );
+}
+
+export default function HowToPlay({ onClose }) {
+  const cards = [
+    { demo: <PathDemo />, title: 'START to END', text: 'Drag a path from green START to red END.' },
+    { demo: <Pairs />, title: 'Every step is a word', text: 'FIRE + PLACE = FIREPLACE. Every link has to work.' },
+    { demo: <Directions />, title: 'No diagonals', text: 'Up, down, left, right. Lift your finger and it resets.' },
+  ];
+  return <Tutorial cards={cards} onClose={onClose} />;
 }
