@@ -15,6 +15,10 @@ import { fetchTodayBoard, findMyRow, wouldQualify } from './utils/leaderboard';
 import { IconCheckmark, IconShare, IconLink, IconLeaderboard } from './components/Icons';
 import { recordHistory } from './lib/history';
 import { formatTime } from './utils/game';
+import Presence from './components/Presence';
+
+// Win sheet waits so the board's solve celebration plays first.
+const WIN_SHEET_DELAY = 900;
 
 const HOW_TO_PLAY_KEY = 'chain-link-how-to-play-seen';
 
@@ -215,7 +219,7 @@ export default function App() {
         )}
       </main>
 
-      {gameStatus === 'won' && !winDismissed && (
+      <Presence show={gameStatus === 'won' && !winDismissed} delay={WIN_SHEET_DELAY}>{() => (
         <WinScreen
           attempts={attempts}
           elapsedSeconds={elapsedSeconds}
@@ -225,17 +229,17 @@ export default function App() {
           onDismiss={() => setWinDismissed(true)}
           onViewLeaderboard={() => setShowLeaderboard(true)}
         />
-      )}
+      )}</Presence>
 
-      {showHowToPlay && <HowToPlay onClose={dismissHowToPlay} />}
-      {showStats && <StatsScreen stats={stats} onClose={() => setShowStats(false)} />}
-      {showLeaderboard && (
+      <Presence show={showHowToPlay}>{() => <HowToPlay onClose={dismissHowToPlay} />}</Presence>
+      <Presence show={showStats}>{() => <StatsScreen stats={stats} onClose={() => setShowStats(false)} />}</Presence>
+      <Presence show={showLeaderboard}>{() => (
         <LeaderboardPanel
           dateKey={dateKey}
           pendingScore={gameStatus === 'won' ? toLeaderboardScore(elapsedSeconds) : null}
           onClose={() => setShowLeaderboard(false)}
         />
-      )}
+      )}</Presence>
 
       {footer}
     </div>

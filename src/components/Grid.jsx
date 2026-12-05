@@ -97,7 +97,7 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
   const pathIndex = new Map(path.map((pos, i) => [cellKey(pos), i]));
 
   return (
-    <div className={styles.boardFrame}>
+    <div className={styles.boardFrame} data-board>
       {/* Corner rune decorations */}
       <span className={`${styles.corner} ${styles.tl}`} aria-hidden="true">◈</span>
       <span className={`${styles.corner} ${styles.tr}`} aria-hidden="true">◈</span>
@@ -147,7 +147,7 @@ export default function Grid({ puzzle, path, gameStatus, onPathChange, onSubmit,
                   className={cellClass}
                   data-row={r}
                   data-col={c}
-                  style={inPath && !won ? { animationDelay: `${idx * 30}ms` } : undefined}
+                  style={inPath ? { animationDelay: `${idx * (won ? 55 : 30)}ms` } : undefined}
                 >
                   <span className={styles.cellWord}>{word}</span>
                   {isStart && <span className={styles.cellBadge} style={{ color: 'var(--start)' }}>START</span>}
