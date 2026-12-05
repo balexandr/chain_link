@@ -16,6 +16,7 @@ import { IconCheckmark, IconShare, IconLink, IconLeaderboard } from './component
 import { recordHistory } from './lib/history';
 import { formatTime } from './utils/game';
 import Presence from './components/Presence';
+import { haptic } from './utils/haptics';
 
 // Win sheet waits so the board's solve celebration plays first.
 const WIN_SHEET_DELAY = 900;
@@ -84,6 +85,7 @@ export default function App() {
     recordGame(dateKey, elapsedSeconds);
     recordTodayShare('chainlink', dateKey, generateShareText());
     recordHistory('chain-link', 'won', toLeaderboardScore(elapsedSeconds).scoreDisplay);
+    haptic('success');
     setCheckLeaderboard(true);
     markWinRecorded();
   }, [ready, gameStatus, winRecorded]);
