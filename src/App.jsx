@@ -17,6 +17,7 @@ import { recordHistory } from './lib/history';
 import { formatTime } from './utils/game';
 import Presence from './components/Presence';
 import { haptic } from './utils/haptics';
+import BugReport from './components/BugReport';
 
 // Win sheet waits so the board's solve celebration plays first.
 const WIN_SHEET_DELAY = 900;
@@ -140,6 +141,7 @@ export default function App() {
             : <><IconShare size={13} /> Share all completed ({shareAllCount}/{TOTAL_GAMES})</>}
         </button>
       )}
+      <BugReport game="Chain Link" />
       <a href="https://noodlegames.co/privacy" target="_blank" rel="noopener noreferrer" className={styles.footerPrivacy}>Privacy Policy</a>
       <span className={styles.footerCopy}>© {currentYear} NoodleGames.co</span>
     </footer>
