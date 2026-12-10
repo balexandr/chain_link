@@ -1,3 +1,4 @@
+import { withLink } from './shareLink'
 // Cross-game "Share All Completed" support.
 //
 // Every NoodleGames site now lives on its own noodlegames.co subdomain
@@ -104,11 +105,11 @@ export const TOTAL_GAMES = GAMES.length;
 // native share sheet, not a clipboard write - this only covers the copy.
 export async function copyToClipboard(text) {
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(withLink(text));
     return;
   } catch {}
   const ta = document.createElement('textarea');
-  ta.value = text;
+  ta.value = withLink(text);
   ta.style.cssText = 'position:fixed;opacity:0';
   document.body.appendChild(ta);
   ta.select();
