@@ -19,6 +19,7 @@ import Presence from './components/Presence';
 import { haptic } from './utils/haptics';
 import BugReport from './components/BugReport';
 import { withLink } from './utils/shareLink';
+import { useShareAllCard } from './utils/useShareAllCard';
 
 // Win sheet waits so the board's solve celebration plays first.
 const WIN_SHEET_DELAY = 900;
@@ -116,7 +117,9 @@ export default function App() {
     setShareAllCount(getCompletedTodayCount(dateKey));
   }, [gameStatus, dateKey]);
 
+  const shareAllCard = useShareAllCard(dateKey, shareAllCount);
   const handleShareAll = async () => {
+    if (await shareAllCard.share()) return;
     const text = buildShareAllText(dateKey);
     if (!text) return;
     if (navigator.share) {

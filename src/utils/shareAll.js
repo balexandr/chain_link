@@ -129,3 +129,13 @@ export async function copyToClipboard(text) {
   document.execCommand('copy');
   document.body.removeChild(ta);
 }
+
+// Every game in roster order with today's share text (or null), for the
+// Share all picture (useShareAllCard.js). Ids match the hub's icon keys.
+export function shareAllTiles(dateKey) {
+  return GAMES.map(({ id, label }) => ({
+    id: id === 'chainlink' ? 'chain-link' : id,
+    title: label,
+    text: readTodayEntry(id, dateKey),
+  }));
+}
